@@ -1,0 +1,16 @@
+-- Allow admins to view and manage all user_roles
+CREATE POLICY "Admins read all roles" ON public.user_roles
+  FOR SELECT TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins insert roles" ON public.user_roles
+  FOR INSERT TO authenticated
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins delete roles" ON public.user_roles
+  FOR DELETE TO authenticated
+  USING (
+    public.has_role(auth.uid(), 'admin')
+    -- prevent admins from removing themselves (must keep at least themselves)
+    AND user_id <> auth.uid()
+  );
